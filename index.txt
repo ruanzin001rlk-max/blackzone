@@ -411,7 +411,9 @@ async function loadUser(){
  if(profile.role==='owner'){
   go('admin');
   document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
-  showSiteContentStatus('',false);
+  await loadSiteContent();
+  document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
+  if(!document.getElementById('siteContentStatus').textContent)showSiteContentStatus('Edite o conteúdo e salve para publicar.',false);
   loadUsers();
  }
 }

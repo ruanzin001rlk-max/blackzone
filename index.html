@@ -202,13 +202,30 @@ async function loadUser(){
  currentUser=data.user;
  if(!currentUser)return;
 
- const {data:profile,error}=await db.from('profiles')
+ let {data:profile,error}=await db.from('profiles')
   .select('id,username,role,must_change_password')
-  .eq('id',currentUser.id).single();
+  .eq('id',currentUser.id).maybeSingle();
 
  if(error){
-  alert('Não foi possível carregar seu perfil.');
+  alert('Não foi possível carregar seu perfil: '+error.message);
   return;
+ }
+
+ if(!profile){
+  const username=currentUser.user_metadata?.username ||
+   currentUser.email?.split('@')[0] ||
+   'Jogador';
+  const result=await db.from('profiles').insert({
+   id:currentUser.id,
+   username,
+   role:'member',
+   must_change_password:false
+  }).select('id,username,role,must_change_password').single();
+  profile=result.data;
+  if(result.error){
+   alert('Não foi possível criar seu perfil: '+result.error.message);
+   return;
+  }
  }
  currentProfile=profile;
  document.getElementById('accountInfo').textContent=

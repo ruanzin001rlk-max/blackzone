@@ -23,7 +23,8 @@ h2{color:#54a9ff}
 .card{background:#10233b;border:1px solid #1c4168;padding:20px;border-radius:13px}
 .card h3{color:#62b1ff}
 .muted{color:#a9bfd8;line-height:1.6}
-input{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #315477;background:#071426;color:white;border-radius:8px}
+input,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #315477;background:#071426;color:white;border-radius:8px}
+textarea{min-height:420px;font-family:monospace;resize:vertical}
 section{margin:28px 0}
 .hidden{display:none!important}
 footer{text-align:center;padding:25px;color:#7894b5}
@@ -34,17 +35,17 @@ a{color:#62b1ff}
 <body>
 
 <header>
- <div class="logo">BLACKZONE</div>
+ <div id="siteBrand" class="logo">BLACKZONE</div>
  <button onclick="showLogin()">ENTRAR</button>
 </header>
 
 <nav>
- <button onclick="go('inicio')">Início</button>
- <button onclick="go('servidores')">Servidores</button>
- <button onclick="go('downloads')">Downloads</button>
- <button onclick="go('scripts')">Scripts</button>
- <button onclick="go('ferramentas')">Ferramentas</button>
- <button onclick="go('comunidade')">Comunidade</button>
+ <button data-nav-label="inicio" onclick="go('inicio')">Início</button>
+ <button data-nav-label="servidores" onclick="go('servidores')">Servidores</button>
+ <button data-nav-label="downloads" onclick="go('downloads')">Downloads</button>
+ <button data-nav-label="scripts" onclick="go('scripts')">Scripts</button>
+ <button data-nav-label="ferramentas" onclick="go('ferramentas')">Ferramentas</button>
+ <button data-nav-label="comunidade" onclick="go('comunidade')">Comunidade</button>
  <button onclick="showLogin()">Minha conta</button>
 </nav>
 
@@ -145,13 +146,19 @@ a{color:#62b1ff}
  <div class="card">
   <h2>Painel administrativo</h2>
   <p class="status">Área exclusiva do dono.</p>
+  <h3>Editar conteúdo do site</h3>
+  <p class="muted">Edite o JSON abaixo para alterar títulos, textos, links e cartões das seções. Use aspas duplas e mantenha a estrutura. Para adicionar ou remover cartões, edite a lista cards da seção. As alterações são publicadas para todos ao salvar.</p>
+  <label for="siteContentEditor">Conteúdo do site (JSON)</label>
+  <textarea id="siteContentEditor" spellcheck="false"></textarea>
+  <button onclick="saveSiteContent()">Salvar conteúdo do site</button>
+  <p id="siteContentStatus" class="status" role="status"></p>
   <h3>Usuários cadastrados</h3>
   <div id="users">Carregando...</div>
  </div>
 </section>
 </main>
 
-<footer>BLACKZONE © 2026 — Portal SA-MP</footer>
+<footer id="siteFooter">BLACKZONE © 2026 — Portal SA-MP</footer>
 
 <script>
 const SUPABASE_URL = 'https://vibxwanaaimlpaqwwvks.supabase.co';
@@ -160,6 +167,26 @@ const SUPABASE_KEY = 'sb_publishable_AyDUzCOWxYFQ4ishdVwvhw_WtNAKCoH';
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser = null;
 let currentProfile = null;
+const DEFAULT_SITE_CONTENT = {
+ brand:'BLACKZONE',
+ footer:'BLACKZONE © 2026 — Portal SA-MP',
+ nav:{inicio:'Início',servidores:'Servidores',downloads:'Downloads',scripts:'Scripts',ferramentas:'Ferramentas',comunidade:'Comunidade'},
+ home:{tagline:'PORTAL OFICIAL SA-MP',title:'BLACKZONE',description:'Tudo para sua comunidade SA-MP em um só lugar.',buttonText:'EXPLORAR AGORA',buttonTarget:'scripts',cards:[
+  {title:'Servidores SA-MP',description:'Encontre servidores em breve.'},
+  {title:'Downloads',description:'Novos arquivos em breve.'},
+  {title:'Scripts',description:'Conheça nossos desenvolvedores.'},
+  {title:'Ferramentas',description:'Ferramentas para SA-MP.'}
+ ]},
+ servidores:{title:'Servidores SA-MP',description:'Em breve os servidores publicados pelo dono estarão disponíveis para todos.',cards:[{title:'EM BREVE',description:'Adicione seus servidores nesta lista.'}]},
+ downloads:{title:'Downloads',description:'Nossa biblioteca SA-MP está sendo preparada.',cards:[{title:'EM BREVE',description:'Adicione seus downloads nesta lista.'}]},
+ scripts:{title:'Scripts e Gamemodes',description:'Publicações em breve.',cards:[
+  {title:'LEANDRO SCRIPTS',description:'Desenvolvedor da Gamemode Geral.',linkText:'Discord',linkUrl:'https://discord.com/users/1429969972939198555'},
+  {title:'RS_001 SCRIPTS',description:'Dono do site BLACKZONE.',linkText:'Discord',linkUrl:'https://discord.com/users/1445213852508754041'}
+ ]},
+ ferramentas:{title:'Ferramentas SA-MP',description:'Novas ferramentas em breve.',cards:[]},
+ comunidade:{title:'Comunidade BLACKZONE',description:'Entre no nosso Discord e participe da comunidade!',buttonText:'ENTRAR NO DISCORD',buttonUrl:'https://discord.gg/G9g2M2VFKw'}
+};
+let siteContent=DEFAULT_SITE_CONTENT;
 
 function go(id){
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
@@ -171,6 +198,154 @@ function showLogin(){go('login')}
 
 function msg(t){
  document.getElementById('message').textContent=t;
+}
+
+function isRecord(value){
+ return value!==null&&typeof value==='object'&&!Array.isArray(value);
+}
+
+function validateSiteContent(content){
+ if(!isRecord(content)||!isRecord(content.nav))return 'O conteúdo precisa ser um objeto JSON com brand, footer, nav e seções.';
+ for(const key of ['brand','footer'])if(typeof content[key]!=='string')return 'Os campos brand e footer precisam ser textos.';
+ for(const key of ['inicio','servidores','downloads','scripts','ferramentas','comunidade'])if(typeof content.nav[key]!=='string')return 'Confira os nomes dos botões do menu.';
+ for(const key of ['home','servidores','downloads','scripts','ferramentas','comunidade']){
+  const section=content[key];
+  if(!isRecord(section)||typeof section.title!=='string'||typeof section.description!=='string'||!Array.isArray(section.cards))return 'Confira title, description e cards da seção '+key+'.';
+  if(section.cards.some(card=>!isRecord(card)||typeof card.title!=='string'||typeof card.description!=='string'))return 'Cada cartão precisa ter title e description na seção '+key+'.';
+  if(section.cards.some(card=>(card.linkText!==undefined&&typeof card.linkText!=='string')||(card.linkUrl!==undefined&&typeof card.linkUrl!=='string')))return 'Os links dos cartões precisam usar linkText e linkUrl como textos.';
+  if(section.cards.some(card=>card.linkUrl&&!isHttpsUrl(card.linkUrl)))return 'Os links dos cartões devem começar com https://.';
+ }
+ if(typeof content.home.tagline!=='string'||typeof content.home.buttonText!=='string'||typeof content.home.buttonTarget!=='string'||!['servidores','downloads','scripts','ferramentas','comunidade'].includes(content.home.buttonTarget))return 'Confira tagline, buttonText e buttonTarget da seção home.';
+ if(typeof content.comunidade.buttonText!=='string'||typeof content.comunidade.buttonUrl!=='string'||!isHttpsUrl(content.comunidade.buttonUrl))return 'A comunidade precisa ter buttonText e um buttonUrl HTTPS.';
+ return null;
+}
+
+function isHttpsUrl(value){
+ try{
+  return new URL(value).protocol==='https:';
+ }catch(error){
+  return false;
+ }
+}
+
+function appendText(parent,tag,text,className){
+ const element=document.createElement(tag);
+ element.textContent=text;
+ if(className)element.className=className;
+ parent.appendChild(element);
+ return element;
+}
+
+function renderCards(parent,cards){
+ const grid=document.createElement('div');
+ grid.className='grid';
+ cards.forEach(card=>{
+  const item=document.createElement('div');
+  item.className='card';
+  appendText(item,'h3',card.title);
+  appendText(item,'p',card.description,'muted');
+  if(card.linkText&&card.linkUrl){
+   const link=document.createElement('a');
+   link.href=card.linkUrl;
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.textContent=card.linkText;
+   item.appendChild(link);
+  }
+  grid.appendChild(item);
+ });
+ parent.appendChild(grid);
+}
+
+function renderSiteContent(content){
+ siteContent=content;
+ document.title=content.brand+' - SA-MP';
+ document.getElementById('siteBrand').textContent=content.brand;
+ document.getElementById('siteFooter').textContent=content.footer;
+ document.querySelectorAll('[data-nav-label]').forEach(button=>{
+  button.textContent=content.nav[button.dataset.navLabel];
+ });
+
+ const home=document.getElementById('inicio');
+ home.replaceChildren();
+ const hero=document.createElement('div');
+ hero.className='hero';
+ appendText(hero,'p',content.home.tagline);
+ appendText(hero,'h1',content.home.title);
+ appendText(hero,'p',content.home.description);
+ const homeButton=document.createElement('button');
+ homeButton.textContent=content.home.buttonText;
+ homeButton.addEventListener('click',()=>go(content.home.buttonTarget));
+ hero.appendChild(homeButton);
+ home.appendChild(hero);
+ renderCards(home,content.home.cards);
+
+ for(const key of ['servidores','downloads','scripts','ferramentas']){
+  const section=document.getElementById(key);
+  section.replaceChildren();
+  appendText(section,'h2',content[key].title);
+  appendText(section,'p',content[key].description,'muted');
+  renderCards(section,content[key].cards);
+ }
+
+ const community=document.getElementById('comunidade');
+ community.replaceChildren();
+ appendText(community,'h2',content.comunidade.title);
+ appendText(community,'p',content.comunidade.description,'muted');
+ const communityLink=document.createElement('a');
+ communityLink.href=content.comunidade.buttonUrl;
+ communityLink.target='_blank';
+ communityLink.rel='noopener noreferrer';
+ const communityButton=document.createElement('button');
+ communityButton.textContent=content.comunidade.buttonText;
+ communityLink.appendChild(communityButton);
+ community.appendChild(communityLink);
+}
+
+function showSiteContentStatus(text,isError){
+ const status=document.getElementById('siteContentStatus');
+ status.textContent=text;
+ status.style.color=isError?'#ff8a8a':'';
+}
+
+async function loadSiteContent(){
+ const {data,error}=await db.from('site_content').select('content').eq('id','main').maybeSingle();
+ if(error){
+  console.error('Não foi possível carregar o conteúdo salvo do site:',error.message);
+  if(currentProfile?.role==='owner')showSiteContentStatus('Não foi possível carregar o conteúdo: '+error.message,true);
+  return;
+ }
+ if(!data)return;
+ const validationError=validateSiteContent(data.content);
+ if(validationError){
+  console.error('O conteúdo salvo do site é inválido:',validationError);
+  return;
+ }
+ renderSiteContent(data.content);
+ if(currentProfile?.role==='owner')document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
+}
+
+async function saveSiteContent(){
+ if(!currentProfile||currentProfile.role!=='owner')return;
+ let content;
+ try{
+  content=JSON.parse(document.getElementById('siteContentEditor').value);
+ }catch(error){
+  showSiteContentStatus('JSON inválido: '+error.message,true);
+  return;
+ }
+ const validationError=validateSiteContent(content);
+ if(validationError){
+  showSiteContentStatus(validationError,true);
+  return;
+ }
+ const {error}=await db.from('site_content').upsert({id:'main',content},{onConflict:'id'});
+ if(error){
+  showSiteContentStatus('Não foi possível salvar: '+error.message,true);
+  return;
+ }
+ renderSiteContent(content);
+ showSiteContentStatus('Conteúdo salvo e publicado!',false);
 }
 
 async function login(){
@@ -231,11 +406,12 @@ async function loadUser(){
  document.getElementById('accountInfo').textContent=
   'Usuário: '+profile.username+' | Cargo: '+profile.role;
 
- document.getElementById('serverAdmin').classList.toggle('hidden',profile.role!=='owner');
  go('account');
 
  if(profile.role==='owner'){
   go('admin');
+  document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
+  showSiteContentStatus('',false);
   loadUsers();
  }
 }
@@ -293,6 +469,8 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 
 loadUser();
+renderSiteContent(DEFAULT_SITE_CONTENT);
+loadSiteContent();
 </script>
 </body>
 </html>

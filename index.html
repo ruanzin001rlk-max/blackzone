@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLACKZONE - SA-MP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+header{background:#0d2038;padding:20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #17416d}
+.logo{font-size:27px;font-weight:900;color:#48a5ff}
+button{background:#1685f8;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:hover{background:#0866ca}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:15px;background:#0b1c30}
+nav button{background:#142d4b}
+main{max-width:1050px;margin:auto;padding:22px}
+.hero{background:linear-gradient(130deg,#102d50,#0755a5);padding:35px 22px;border-radius:15px;margin-bottom:25px}
+h1{font-size:38px;margin:5px 0}
+h2{color:#54a9ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#10233b;border:1px solid #1c4168;padding:20px;border-radius:13px}
+.card h3{color:#62b1ff}
+.muted{color:#a9bfd8;line-height:1.6}
+input{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #315477;background:#071426;color:white;border-radius:8px}
+section{margin:28px 0}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:#7894b5}
+a{color:#62b1ff}
+.status{color:#67b5ff;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">BLACKZONE</div>
+ <button onclick="showLogin()">ENTRAR</button>
+</header>
+
+<nav>
+ <button onclick="go('inicio')">Início</button>
+ <button onclick="go('servidores')">Servidores</button>
+ <button onclick="go('downloads')">Downloads</button>
+ <button onclick="go('scripts')">Scripts</button>
+ <button onclick="go('ferramentas')">Ferramentas</button>
+ <button onclick="go('comunidade')">Comunidade</button>
+ <button onclick="showLogin()">Minha conta</button>
+</nav>
+
+<main>
+<section id="inicio">
+ <div class="hero">
+  <p>PORTAL OFICIAL SA-MP</p>
+  <h1>BLACKZONE</h1>
+  <p>Tudo para sua comunidade SA-MP em um só lugar.</p>
+  <button onclick="go('scripts')">EXPLORAR AGORA</button>
+ </div>
+
+ <div class="grid">
+  <div class="card"><h3>Servidores SA-MP</h3><p class="muted">Encontre servidores em breve.</p></div>
+  <div class="card"><h3>Downloads</h3><p class="muted">Novos arquivos em breve.</p></div>
+  <div class="card"><h3>Scripts</h3><p class="muted">Conheça nossos desenvolvedores.</p></div>
+  <div class="card"><h3>Ferramentas</h3><p class="muted">Ferramentas para SA-MP.</p></div>
+ </div>
+</section>
+
+<section id="servidores" class="hidden">
+ <h2>Servidores SA-MP</h2>
+ <div class="card">
+  <h3>EM BREVE</h3>
+  <p class="muted">Em breve os servidores publicados pelo dono estarão disponíveis para todos.</p>
+  <div id="serverAdmin" class="hidden">
+   <p>Área exclusiva do dono. O cadastro de servidores será ativado após configurar a tabela de servidores no banco.</p>
+  </div>
+ </div>
+</section>
+
+<section id="downloads" class="hidden">
+ <h2>Downloads</h2>
+ <div class="card">
+  <h3>EM BREVE</h3>
+  <p class="muted">Nossa biblioteca SA-MP está sendo preparada.</p>
+  <p class="status">Publicações exclusivas do dono.</p>
+ </div>
+</section>
+
+<section id="scripts" class="hidden">
+ <h2>Scripts e Gamemodes</h2>
+ <div class="grid">
+  <div class="card">
+   <h3>LEANDRO SCRIPTS</h3>
+   <p class="muted">Desenvolvedor da Gamemode Geral.</p>
+   <button onclick="window.open('https://discord.com/users/1429969972939198555','_blank')">Discord</button>
+  </div>
+  <div class="card">
+   <h3>RS_001 SCRIPTS</h3>
+   <p class="muted">Dono do site BLACKZONE.</p>
+   <button onclick="window.open('https://discord.com/users/1445213852508754041','_blank')">Discord</button>
+  </div>
+ </div>
+ <p class="status">Publicações em breve.</p>
+</section>
+
+<section id="ferramentas" class="hidden">
+ <h2>Ferramentas SA-MP</h2>
+ <div class="card"><p class="muted">Novas ferramentas em breve.</p></div>
+</section>
+
+<section id="comunidade" class="hidden">
+ <h2>Comunidade BLACKZONE</h2>
+ <div class="card">
+  <p class="muted">Entre no nosso Discord e participe da comunidade!</p>
+  <button onclick="window.open('https://discord.gg/G9g2M2VFKw','_blank')">ENTRAR NO DISCORD</button>
+ </div>
+</section>
+
+<section id="login" class="hidden">
+ <div class="card">
+  <h2>Entrar no BLACKZONE</h2>
+  <label>E-mail</label>
+  <input id="email" type="email" placeholder="Seu e-mail">
+  <label>Senha</label>
+  <input id="password" type="password" placeholder="Sua senha">
+  <button onclick="login()">ENTRAR</button>
+  <hr>
+  <h3>Criar conta</h3>
+  <input id="newUsername" placeholder="Nome de usuário">
+  <input id="newEmail" type="email" placeholder="Seu e-mail">
+  <input id="newPassword" type="password" placeholder="Crie uma senha">
+  <button onclick="register()">CADASTRAR</button>
+  <p id="message" class="status"></p>
+ </div>
+</section>
+
+<section id="account" class="hidden">
+ <div class="card">
+  <h2>Minha conta</h2>
+  <p id="accountInfo"></p>
+  <button onclick="logout()">SAIR</button>
+ </div>
+</section>
+
+<section id="admin" class="hidden">
+ <div class="card">
+  <h2>Painel administrativo</h2>
+  <p class="status">Área exclusiva do dono.</p>
+  <h3>Usuários cadastrados</h3>
+  <div id="users">Carregando...</div>
+ </div>
+</section>
+</main>
+
+<footer>BLACKZONE © 2026 — Portal SA-MP</footer>
+
+<script>
+const SUPABASE_URL = 'https://vibxwanaaimlpaqwwvks.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_AyDUzCOWxYFQ4ishdVwvhw_WtNAKCoH';
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser = null;
+let currentProfile = null;
+
+function go(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ window.scrollTo(0,0);
+}
+
+function showLogin(){go('login')}
+
+function msg(t){
+ document.getElementById('message').textContent=t;
+}
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg(error.message);return}
+ await loadUser();
+}
+
+async function register(){
+ const username=document.getElementById('newUsername').value.trim();
+ const email=document.getElementById('newEmail').value.trim();
+ const password=document.getElementById('newPassword').value;
+ if(!username||!email||password.length<8){
+  msg('Preencha os dados. A senha precisa ter pelo menos 8 caracteres.');
+  return;
+ }
+ const {error}=await db.auth.signUp({
+  email,password,
+  options:{data:{username}}
+ });
+ if(error){msg(error.message);return}
+ msg('Cadastro enviado! Verifique seu e-mail se a confirmação estiver ativada.');
+}
+
+async function loadUser(){
+ const {data}=await db.auth.getUser();
+ currentUser=data.user;
+ if(!currentUser)return;
+
+ const {data:profile,error}=await db.from('profiles')
+  .select('id,username,role,must_change_password')
+  .eq('id',currentUser.id).single();
+
+ if(error){
+  alert('Não foi possível carregar seu perfil.');
+  return;
+ }
+ currentProfile=profile;
+ document.getElementById('accountInfo').textContent=
+  'Usuário: '+profile.username+' | Cargo: '+profile.role;
+
+ document.getElementById('serverAdmin').classList.toggle('hidden',profile.role!=='owner');
+ go('account');
+
+ if(profile.role==='owner'){
+  go('admin');
+  loadUsers();
+ }
+}
+
+async function loadUsers(){
+ if(!currentProfile||currentProfile.role!=='owner')return;
+ const area=document.getElementById('users');
+ const {data,error}=await db.from('profiles')
+  .select('id,username,role')
+  .order('created_at',{ascending:false});
+
+ if(error){area.textContent=error.message;return}
+ area.innerHTML='';
+
+ data.forEach(u=>{
+  const line=document.createElement('div');
+  line.className='card';
+  const name=document.createElement('p');
+  name.textContent=u.username+' — '+u.role;
+  line.appendChild(name);
+
+  if(u.role!=='owner'){
+   const select=document.createElement('select');
+   select.innerHTML='<option value="member">Membro</option><option value="admin">ADM</option>';
+   select.value=u.role;
+   const button=document.createElement('button');
+   button.textContent='Salvar cargo';
+   button.onclick=()=>changeRole(u.id,select.value);
+   line.append(select,button);
+  }
+  area.appendChild(line);
+ });
+}
+
+async function changeRole(id,role){
+ if(!currentProfile||currentProfile.role!=='owner')return;
+ const {error}=await db.from('profiles').update({role}).eq('id',id);
+ if(error){alert(error.message);return}
+ alert('Cargo atualizado!');
+ loadUsers();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ currentProfile=null;
+ go('inicio');
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){
+  currentUser=null;
+  currentProfile=null;
+ }
+});
+
+loadUser();
+</script>
+</body>
+</html>

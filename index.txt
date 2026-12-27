@@ -208,7 +208,7 @@ function validateSiteContent(content){
  if(!isRecord(content)||!isRecord(content.nav))return 'O conteúdo precisa ser um objeto JSON com brand, footer, nav e seções.';
  for(const key of ['brand','footer'])if(typeof content[key]!=='string')return 'Os campos brand e footer precisam ser textos.';
  for(const key of ['inicio','servidores','downloads','scripts','ferramentas','comunidade'])if(typeof content.nav[key]!=='string')return 'Confira os nomes dos botões do menu.';
- for(const key of ['home','servidores','downloads','scripts','ferramentas','comunidade']){
+ for(const key of ['home','servidores','downloads','scripts','ferramentas']){
   const section=content[key];
   if(!isRecord(section)||typeof section.title!=='string'||typeof section.description!=='string'||!Array.isArray(section.cards))return 'Confira title, description e cards da seção '+key+'.';
   if(section.cards.some(card=>!isRecord(card)||typeof card.title!=='string'||typeof card.description!=='string'))return 'Cada cartão precisa ter title e description na seção '+key+'.';

@@ -28,6 +28,9 @@ h2{color:#54a9ff}
 .muted{color:#a9bfd8;line-height:1.6}
 input,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #315477;background:#071426;color:white;border-radius:8px}
 textarea{min-height:420px;font-family:monospace;resize:vertical}
+.editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.editor-grid label{display:block;font-weight:bold}
+.editor-grid textarea{min-height:120px;font-family:Arial,sans-serif}
 section{margin:28px 0}
 .hidden{display:none!important}
 footer{text-align:center;padding:25px;color:#7894b5}
@@ -151,9 +154,31 @@ a{color:#62b1ff}
   <p class="status">Área exclusiva do dono.</p>
   <p class="status">Editor do site — versão 2</p>
   <h3>Editar conteúdo do site</h3>
-  <p class="muted">Edite o JSON abaixo para alterar títulos, textos, links e cartões das seções. Use aspas duplas e mantenha a estrutura. Para adicionar ou remover cartões, edite a lista cards da seção. As alterações são publicadas para todos ao salvar.</p>
-  <label for="siteContentEditor">Conteúdo do site (JSON)</label>
-  <textarea id="siteContentEditor" spellcheck="false"></textarea>
+  <p class="muted">Altere os campos abaixo. Os cartões podem ser escritos como uma lista JSON separada por objetos.</p>
+  <div class="editor-grid">
+   <div><label>Nome do site</label><input id="editBrand"></div>
+   <div><label>Rodapé</label><input id="editFooter"></div>
+   <div><label>Página inicial — destaque</label><input id="editHomeTagline"></div>
+   <div><label>Página inicial — título</label><input id="editHomeTitle"></div>
+   <div><label>Página inicial — descrição</label><input id="editHomeDescription"></div>
+   <div><label>Página inicial — botão</label><input id="editHomeButtonText"></div>
+   <div><label>Servidores — título</label><input id="editServersTitle"></div>
+   <div><label>Servidores — descrição</label><input id="editServersDescription"></div>
+   <div><label>Servidores — cartões JSON</label><textarea id="editServersCards"></textarea></div>
+   <div><label>Downloads — título</label><input id="editDownloadsTitle"></div>
+   <div><label>Downloads — descrição</label><input id="editDownloadsDescription"></div>
+   <div><label>Downloads — cartões JSON</label><textarea id="editDownloadsCards"></textarea></div>
+   <div><label>Scripts — título</label><input id="editScriptsTitle"></div>
+   <div><label>Scripts — descrição</label><input id="editScriptsDescription"></div>
+   <div><label>Scripts — cartões JSON</label><textarea id="editScriptsCards"></textarea></div>
+   <div><label>Ferramentas — título</label><input id="editToolsTitle"></div>
+   <div><label>Ferramentas — descrição</label><input id="editToolsDescription"></div>
+   <div><label>Ferramentas — cartões JSON</label><textarea id="editToolsCards"></textarea></div>
+   <div><label>Comunidade — título</label><input id="editCommunityTitle"></div>
+   <div><label>Comunidade — descrição</label><input id="editCommunityDescription"></div>
+   <div><label>Comunidade — texto do botão</label><input id="editCommunityButtonText"></div>
+   <div><label>Comunidade — URL do Discord</label><input id="editCommunityButtonUrl"></div>
+  </div>
   <button onclick="saveSiteContent()">Salvar conteúdo do site</button>
   <p id="siteContentStatus" class="status" role="status"></p>
   <h3>Usuários cadastrados</h3>
@@ -312,6 +337,72 @@ function showSiteContentStatus(text,isError){
  status.style.color=isError?'#ff8a8a':'';
 }
 
+function setEditorValue(id,value){
+ document.getElementById(id).value=value??'';
+}
+
+function populateSiteEditor(content){
+ setEditorValue('editBrand',content.brand);
+ setEditorValue('editFooter',content.footer);
+ setEditorValue('editHomeTagline',content.home.tagline);
+ setEditorValue('editHomeTitle',content.home.title);
+ setEditorValue('editHomeDescription',content.home.description);
+ setEditorValue('editHomeButtonText',content.home.buttonText);
+ setEditorValue('editServersTitle',content.servidores.title);
+ setEditorValue('editServersDescription',content.servidores.description);
+ setEditorValue('editServersCards',JSON.stringify(content.servidores.cards,null,2));
+ setEditorValue('editDownloadsTitle',content.downloads.title);
+ setEditorValue('editDownloadsDescription',content.downloads.description);
+ setEditorValue('editDownloadsCards',JSON.stringify(content.downloads.cards,null,2));
+ setEditorValue('editScriptsTitle',content.scripts.title);
+ setEditorValue('editScriptsDescription',content.scripts.description);
+ setEditorValue('editScriptsCards',JSON.stringify(content.scripts.cards,null,2));
+ setEditorValue('editToolsTitle',content.ferramentas.title);
+ setEditorValue('editToolsDescription',content.ferramentas.description);
+ setEditorValue('editToolsCards',JSON.stringify(content.ferramentas.cards,null,2));
+ setEditorValue('editCommunityTitle',content.comunidade.title);
+ setEditorValue('editCommunityDescription',content.comunidade.description);
+ setEditorValue('editCommunityButtonText',content.comunidade.buttonText);
+ setEditorValue('editCommunityButtonUrl',content.comunidade.buttonUrl);
+}
+
+function parseCards(id,label){
+ try{
+  const cards=JSON.parse(document.getElementById(id).value||'[]');
+  if(!Array.isArray(cards))throw new Error(label+' precisa ser uma lista.');
+  return cards;
+ }catch(error){
+  throw new Error(label+': '+error.message);
+ }
+}
+
+function collectSiteContent(){
+ const content=structuredClone(siteContent);
+ content.brand=document.getElementById('editBrand').value.trim();
+ content.footer=document.getElementById('editFooter').value.trim();
+ content.home.tagline=document.getElementById('editHomeTagline').value.trim();
+ content.home.title=document.getElementById('editHomeTitle').value.trim();
+ content.home.description=document.getElementById('editHomeDescription').value.trim();
+ content.home.buttonText=document.getElementById('editHomeButtonText').value.trim();
+ content.servidores.title=document.getElementById('editServersTitle').value.trim();
+ content.servidores.description=document.getElementById('editServersDescription').value.trim();
+ content.servidores.cards=parseCards('editServersCards','Servidores');
+ content.downloads.title=document.getElementById('editDownloadsTitle').value.trim();
+ content.downloads.description=document.getElementById('editDownloadsDescription').value.trim();
+ content.downloads.cards=parseCards('editDownloadsCards','Downloads');
+ content.scripts.title=document.getElementById('editScriptsTitle').value.trim();
+ content.scripts.description=document.getElementById('editScriptsDescription').value.trim();
+ content.scripts.cards=parseCards('editScriptsCards','Scripts');
+ content.ferramentas.title=document.getElementById('editToolsTitle').value.trim();
+ content.ferramentas.description=document.getElementById('editToolsDescription').value.trim();
+ content.ferramentas.cards=parseCards('editToolsCards','Ferramentas');
+ content.comunidade.title=document.getElementById('editCommunityTitle').value.trim();
+ content.comunidade.description=document.getElementById('editCommunityDescription').value.trim();
+ content.comunidade.buttonText=document.getElementById('editCommunityButtonText').value.trim();
+ content.comunidade.buttonUrl=document.getElementById('editCommunityButtonUrl').value.trim();
+ return content;
+}
+
 async function loadSiteContent(){
  const {data,error}=await db.from('site_content').select('content').eq('id','main').maybeSingle();
  if(error){
@@ -326,14 +417,14 @@ async function loadSiteContent(){
   return;
  }
  renderSiteContent(data.content);
- if(currentProfile?.role==='owner')document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
+ if(currentProfile?.role==='owner')populateSiteEditor(siteContent);
 }
 
 async function saveSiteContent(){
  if(!currentProfile||currentProfile.role!=='owner')return;
  let content;
  try{
-  content=JSON.parse(document.getElementById('siteContentEditor').value);
+  content=collectSiteContent();
  }catch(error){
   showSiteContentStatus('JSON inválido: '+error.message,true);
   return;
@@ -414,9 +505,8 @@ async function loadUser(){
 
  if(profile.role==='owner'){
   go('admin');
-  document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
   await loadSiteContent();
-  document.getElementById('siteContentEditor').value=JSON.stringify(siteContent,null,2);
+  populateSiteEditor(siteContent);
   if(!document.getElementById('siteContentStatus').textContent)showSiteContentStatus('Edite o conteúdo e salve para publicar.',false);
   loadUsers();
  }
